@@ -17,13 +17,16 @@ class PronunciationTests(unittest.TestCase):
                 self.assertEqual(a.collection,'ipa')
                 self.assertEqual(checked_link(cp,base[cp][0],audio),a)
             else:
-                self.assertEqual(a.collection,'star')
+                self.assertEqual(a.collection,'youtube' if cp==0xE240 else 'star')
                 self.assertEqual(checked_link(cp,extra[cp][0],audio),a)
 
     def test_links_and_no_wrong_click_substitution(self):
         audio=audio_records()
         # 𝼊 is not ǃ: do not label the common post-alveolar click as retroflex.
-        self.assertIn('미확인',html_link(0xE240,'𝼊',audio))
+        self.assertIn('nSpXVOH9ods',html_link(0xE240,'𝼊',audio))
+        self.assertIn('개인 시범',html_link(0xE240,'𝼊',audio))
+        self.assertRaises(ValueError,checked_link,0xE240,'ǃ',audio)
+        self.assertIn('미확인',html_link(0xE204,'𝼄',audio))
         self.assertTrue(html_link(0xE206,'ʪ',audio).count('https://')==2)
         self.assertRaises(ValueError,checked_link,0xE206,'ʫ',audio)
         self.assertRaises(ValueError,safe,'https://seeingspeech.ac.uk@example.net/a','seeingspeech.ac.uk')

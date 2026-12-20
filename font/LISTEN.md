@@ -4,6 +4,8 @@
 
 [국제음성학회 원본 표](https://www.internationalphoneticassociation.org/IPAcharts/IPA_charts_TI/IPA_charts_TI.html) · [SpeechSTAR 원본 표](https://seeingspeech.ac.uk/speechstar/extipa-charts/)
 
+[권설 클릭음 𝼊: YouTube 개인 시범](https://www.youtube.com/watch?v=nSpXVOH9ods) · 제작자 표기 `[k͡‼]`. [Unicode 설명](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-7/)은 `‼`를 권설 클릭에 쓰인 관행 표기로 설명합니다. 이 링크는 제작자의 무성 변이 시범이며 학술기관의 녹음이나 원어민 자연 발화 자료가 아닙니다.
+
 소리자모는 외부 원본에 연결만 하며 녹음·영상을 재배포하지 않습니다. 미확인 항목은 없다고 단정하지 않습니다.
 
 ## 기본 IPA · 자음
@@ -52,8 +54,8 @@
 
 [ꞎ](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vl_retroflex_lateral_fricative.mp4) · [𝼅](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vd_retroflex_lateral_fricative.mp4) · [𝼆](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vl_palatal_lateral_fricative.mp4) · [𝼆̬](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vd_palatal_lateral_fricative.mp4) · [ʪ](https://seeingspeech.ac.uk/speechstar/video/26_extIPA_MRI_vl_alveolar_lateral_medial_fricative.mp4) · [ʫ](https://seeingspeech.ac.uk/speechstar/video/27_extIPA_MRI_vd_alveolar_lateral_median_fricative.mp4) · [ʩ](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vl_velopharyngeal_fricative.mp4) · [ʬ](https://seeingspeech.ac.uk/speechstar/video/29_extIPA_MRI_bilabial_percussive.mp4) · [ʭ](https://seeingspeech.ac.uk/speechstar/video/30_extIPA_MRI_bidental_percussive.mp4) · [h̪͆](https://seeingspeech.ac.uk/speechstar/video/24_%20extIPA_MRI_vl_bidental_fricative.mp4) · [θ̼](https://seeingspeech.ac.uk/speechstar/video/20_extIPA_MRI_vl_linguolabial_fricative.mp4) · [ð̼](https://seeingspeech.ac.uk/speechstar/video/21_extIPA_MRI_vd_linguolabial_fricative.mp4)
 
-[𝼀̬](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vd_velopharyngeal_trill.mp4)
+[𝼀̬](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vd_velopharyngeal_trill.mp4) · [𝼊](https://www.youtube.com/watch?v=nSpXVOH9ods)
 
-**녹음 링크 미확인:** `𝼄` · `𝼄̬` · `ʩ̬` · `v̾` · `s𐞐` · `p↓` · `s͎` · `m͊` · `𝼀` · `v̍` · `𝼊`
+**녹음 링크 미확인:** `𝼄` · `𝼄̬` · `ʩ̬` · `v̾` · `s𐞐` · `p↓` · `s͎` · `m͊` · `𝼀` · `v̍`
 
-확장 항목은 SpeechSTAR의 실제 발음 시범입니다. 특정 언어의 원어민 자연 발화라는 뜻은 아닙니다. MRI 1 영상에는 사람의 스튜디오 녹음을 입혔고, MRI 2는 촬영 시 녹음된 소리입니다.
+SpeechSTAR 링크는 실제 발음 시범입니다. 특정 언어의 원어민 자연 발화라는 뜻은 아닙니다. MRI 1 영상에는 사람의 스튜디오 녹음을 입혔고, MRI 2는 촬영 시 녹음된 소리입니다.
