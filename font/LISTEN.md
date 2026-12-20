@@ -8,6 +8,14 @@
 
 소리자모는 외부 원본에 연결만 하며 녹음·영상을 재배포하지 않습니다. 미확인 항목은 없다고 단정하지 않습니다.
 
+## 출처와 확인 범위
+
+- **국제음성학회(IPA), 127개:** 공식 대화형 발음표에서 같은 기호에 연결한 발음 예시입니다. 발음자는 J. Esling, J. House, P. Ladefoged, J. Wells 중 한 명입니다.
+- **SpeechSTAR, 13개:** [스코틀랜드 3개 대학의 공동 연구 프로젝트](https://www.seeingspeech.ac.uk/speechstar/about-the-project/)가 공개한 확장 발음표의 예시입니다. MRI 1은 스튜디오 녹음을 덧입힌 영상이고, MRI 2는 촬영 중 녹음한 소리를 사용합니다.
+- **YouTube, 1개:** 권설 클릭음 `𝼊`의 무성 변이로 제작자가 표기한 개인 시범입니다. 학술기관 녹음은 확인되지 않았습니다. 기본 IPA 표의 `ǃ`는 (후)치경 클릭음이므로 대신 연결하지 않았습니다.
+
+확인한 기준은 원본 발음표의 기호와 매체 파일 연결입니다. 개별 발음을 청취해 조음이나 음향을 독립적으로 판정한 것은 아닙니다. 이 목록의 녹음은 발음 예시이며 원어민의 자연 발화 자료로 분류하지 않습니다.
+
 ## 기본 IPA · 자음
 
 [p](https://www.internationalphoneticassociation.org/IPAcharts/common_files/sounds/JE/0070.mp3) · [b](https://www.internationalphoneticassociation.org/IPAcharts/common_files/sounds/JE/0062.mp3) · [t](https://www.internationalphoneticassociation.org/IPAcharts/common_files/sounds/JE/0074.mp3) · [d](https://www.internationalphoneticassociation.org/IPAcharts/common_files/sounds/JE/0064.mp3) · [ʈ](https://www.internationalphoneticassociation.org/IPAcharts/common_files/sounds/JE/0288.mp3) · [ɖ](https://www.internationalphoneticassociation.org/IPAcharts/common_files/sounds/JE/0256.mp3) · [c](https://www.internationalphoneticassociation.org/IPAcharts/common_files/sounds/JE/0063.mp3) · [ɟ](https://www.internationalphoneticassociation.org/IPAcharts/common_files/sounds/JE/025F.mp3) · [k](https://www.internationalphoneticassociation.org/IPAcharts/common_files/sounds/JE/006B.mp3) · [ɡ](https://www.internationalphoneticassociation.org/IPAcharts/common_files/sounds/JE/0261.mp3) · [q](https://www.internationalphoneticassociation.org/IPAcharts/common_files/sounds/JE/0071.mp3) · [ɢ](https://www.internationalphoneticassociation.org/IPAcharts/common_files/sounds/JE/0262.mp3)
@@ -54,7 +62,7 @@
 
 [ꞎ](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vl_retroflex_lateral_fricative.mp4) · [𝼅](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vd_retroflex_lateral_fricative.mp4) · [𝼆](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vl_palatal_lateral_fricative.mp4) · [𝼆̬](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vd_palatal_lateral_fricative.mp4) · [ʪ](https://seeingspeech.ac.uk/speechstar/video/26_extIPA_MRI_vl_alveolar_lateral_medial_fricative.mp4) · [ʫ](https://seeingspeech.ac.uk/speechstar/video/27_extIPA_MRI_vd_alveolar_lateral_median_fricative.mp4) · [ʩ](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vl_velopharyngeal_fricative.mp4) · [ʬ](https://seeingspeech.ac.uk/speechstar/video/29_extIPA_MRI_bilabial_percussive.mp4) · [ʭ](https://seeingspeech.ac.uk/speechstar/video/30_extIPA_MRI_bidental_percussive.mp4) · [h̪͆](https://seeingspeech.ac.uk/speechstar/video/24_%20extIPA_MRI_vl_bidental_fricative.mp4) · [θ̼](https://seeingspeech.ac.uk/speechstar/video/20_extIPA_MRI_vl_linguolabial_fricative.mp4) · [ð̼](https://seeingspeech.ac.uk/speechstar/video/21_extIPA_MRI_vd_linguolabial_fricative.mp4)
 
-[𝼀̬](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vd_velopharyngeal_trill.mp4) · [𝼊](https://www.youtube.com/watch?v=nSpXVOH9ods)
+[𝼀̬](https://seeingspeech.ac.uk/speechstar/video/mri-v2-vd_velopharyngeal_trill.mp4) · [𝼊 (YouTube 개인 시범)](https://www.youtube.com/watch?v=nSpXVOH9ods)
 
 **녹음 링크 미확인:** `𝼄` · `𝼄̬` · `ʩ̬` · `v̾` · `s𐞐` · `p↓` · `s͎` · `m͊` · `𝼀` · `v̍`
 
