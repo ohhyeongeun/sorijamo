@@ -14,9 +14,10 @@ from fontTools.svgLib.path import parse_path
 
 FOLDER = Path(__file__).resolve().parent
 sys.path.insert(0,str(FOLDER.parent))
-from blocks import C, V, OLD, DOUBLE, parse, svg
+from blocks import C, V, OLD, DOUBLE, char_shape, parse, svg
 from native_block import _INITIAL, _MEDIAL, _FINAL, native_block
-from sorijamo import ONSET, MEDIAL
+from sorijamo import ENC, ONSET, MEDIAL
+from inventory import records
 
 TAIL = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'
 TAIL_CLUSTER = dict(zip('ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ',
@@ -163,26 +164,30 @@ def syllable(glyphs,l,v,t):
     p=TTGlyphPen(glyphs)
     def add(kind,*args):
         p.addComponent(component(kind,args),(1,0,0,1,0,0))
-    top=820
-    floor=300 if t else 38
+    # Optical profiles measured against common Korean reference glyphs,
+    # not dictated by Unicode. V and HV use more upper height than H.
+    top=885
+    floor=(365 if v in HORIZONTAL else 318) if t else (158 if v in HORIZONTAL else 5)
     h=top-floor
     if v in MIXED:
         horiz,vert=MIXED[v]
-        add('l',l,(120,top,470,round(h*.71)))
+        add('l',l,(88,top,515,round(h*(.76 if t else .71))))
         # Account for each stem's skeleton x-coordinate.
         stem={'ㅏ':7,'ㅐ':5,'ㅣ':9,'ㅓ':11,'ㅔ':8}[vert]
-        box=(615,top,260,h)
-        add('bar',horiz,132,round(floor+h*.20),round(615+260*stem/18))
+        box=(612,top,307,h)
+        add('bar',horiz,102,round(floor+h*.19),round(612+307*stem/18))
         add('v',vert,box)
     elif v in HORIZONTAL:
-        add('l',l,(200,top+10,600,round(h*.65)))
-        add('v',v,(105,round(top-h*.63),790,round(h*.37)))
+        add('l',l,(128,top,744,round(h*.64)))
+        add('v',v,(44,round(top-h*.60),912,round(h*.40)))
     else:
-        add('l',l,(95,round(top-h*.06),460,round(h*.88)))
-        add('v',v,(552,top,365,h))
+        add('l',l,(72,round(top-h*.052),516,round(h*(.84 if t else .79))))
+        add('v',v,(565,top,385,h))
     if t:
-        width=565 if len(t)>1 or t in DOUBLE else 420
-        add('t',t,((1000-width)//2,275,width,255))
+        # Lower remains shorter than the upper. Broad ㄱ/ㄴ/ㅁ are not
+        # miniature copies; dense pairs get a wider shelf, not taller stems.
+        width=748 if len(t)>1 or t in DOUBLE else (770 if t in 'ㅇᅌㅅᅀ' else 730)
+        add('t',t,((1000-width)//2,323,width,354 if v in HORIZONTAL else 340))
     result=p.glyph()
     if len(result.components)>1:
         result.components[0].flags|=0x0400  # OVERLAP_COMPOUND, e.g. ㅘ stem + bar.
@@ -192,7 +197,7 @@ cache={}
 
 def extended_glyph(s):
     p=TTGlyphPen(None)
-    svg_root=ElementTree.fromstring(svg(parse(s)))
+    svg_root=ElementTree.fromstring(svg(parse(s), optical=True))
     ns='{http://www.w3.org/2000/svg}'
     for path in svg_root.iter(ns+'path'):
         d=path.get('d')
@@ -202,6 +207,30 @@ def extended_glyph(s):
     for circ in svg_root.iter(ns+'circle'):
         x,y=float(circ.get('cx')),float(circ.get('cy'))
         disc(p,53+x*8.94,900-y*8.95,14)
+    return glyph_of(p)
+
+def symbol_glyph(code,s,category):
+    p=TTGlyphPen(None)
+    if category in ('consonant','vowel'):
+        root=ElementTree.fromstring('<g>'+char_shape(s,(18,8,64,82))+'</g>')
+        for el in root:
+            if el.tag=='path':
+                parse_path(el.get('d'),Skeleton(p,lambda xy:(xy[0]*10,920-xy[1]*10),STROKE))
+            elif el.tag=='circle':
+                x,y=float(el.get('cx')),float(el.get('cy'))
+                disc(p,500+(x-50)*18,176-(y-74.42)*18,16)
+    else:
+        # A diagnostic glyph for a bare mark: an anchor cue plus fixed dots.
+        if category=='mark':
+            stroke(p,(295,500),(500,667))
+            stroke(p,(500,667),(705,500))
+        else:
+            stroke(p,(295,582),(705,582))
+        subset=[n for n,(_,c) in records().items() if c==category]
+        number=subset.index(code)+1
+        for i in range(6):
+            if number & (1<<i):
+                disc(p,345+(i%3)*155,390-(i//3)*155,25)
     return glyph_of(p)
 
 def build(target):
@@ -265,6 +294,13 @@ def build(target):
         name=cp_name(cp)
         cmap[cp]=name
         glyphs[name]=extended_glyph(s)
+    sounds=records()
+    if {s for s,_ in sounds.values()} != set(ENC) or set(sounds)&extension_table().keys():
+        raise ValueError('inventory does not match the encoder or collides with extensions')
+    for cp,(s,category) in sounds.items():
+        name=cp_name(cp)
+        cmap[cp]=name
+        glyphs[name]=symbol_glyph(cp,s,category)
     f=FontBuilder(1000,isTTF=True)
     f.setupGlyphOrder(list(glyphs))
     f.setupCharacterMap(cmap)
@@ -273,14 +309,14 @@ def build(target):
                               for g,gl in glyphs.items()})
     f.setupHorizontalHeader(ascent=934,descent=-170,lineGap=80)
     f.setupNameTable({'familyName':'Sorijamo Square','styleName':'Regular',
-      'uniqueFontIdentifier':'SorijamoSquare-Regular-0.1',
+      'uniqueFontIdentifier':'SorijamoSquare-Regular-0.2',
       'fullName':'Sorijamo Square Regular','psName':'SorijamoSquare-Regular',
-      'version':'Version 0.100','licenseDescription':'MIT License',
+      'version':'Version 0.200','licenseDescription':'MIT License',
       'licenseInfoURL':'https://github.com/ohhyeongeun/sorijamo/blob/main/LICENSE',
       'manufacturer':'Sorijamo Project'})
     f.setupOS2(sTypoAscender=934,sTypoDescender=-170,sTypoLineGap=80,
                usWinAscent=934,usWinDescent=170,fsSelection=0x40,usWeightClass=400,fsType=0)
-    f.setupPost(keepGlyphNames=True)
+    f.setupPost(keepGlyphNames=False)
     rules='\n'.join('sub '+' '.join(cp_name(ord(c)) for c in s)+' by '+g+';'
                     for s,g in sorted(archaic_rules,key=lambda sg:(-len(sg[0]),sg[0])))
     addOpenTypeFeaturesFromString(f.font,
@@ -289,10 +325,10 @@ def build(target):
         'feature ccmp { lookup Archaic; } ccmp;')
     f.font['head'].created=f.font['head'].modified=ARCH_EPOCH
     f.font.recalcTimestamp=False
-    f.font['head'].fontRevision=.1
+    f.font['head'].fontRevision=.2
     target.parent.mkdir(parents=True,exist_ok=True)
     f.save(target)
-    print(f'{target.name}: 11172 modern / {len(archaic_rules)} archaic / {len(extension_table())} private extensions')
+    print(f'{target.name}: 11172 modern / {len(archaic_rules)} archaic / {len(extension_table())} private extensions / {len(sounds)} IPA signs')
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)

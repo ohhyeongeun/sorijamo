@@ -172,7 +172,7 @@ def letter_parts(items):
     return clusters
 
 
-def cluster(items, box, role):
+def cluster(items, box, role, *, optical=False):
     x,y,w,h = box
     letters = letter_parts(items)
     if not letters:
@@ -180,7 +180,7 @@ def cluster(items, box, role):
     # Like ㅄ and ㅺ: syllable position has one width, split side-by-side.
     num = len(letters)
     if role == 'coda' and num <= 2:
-        cap = min(w, 29 if num == 1 else 54)
+        cap = min(w, (68 if num == 1 else 76) if optical else (29 if num == 1 else 54))
         x,w = x+(w-cap)/2,cap
     step = w/num
     out=[]
@@ -212,11 +212,11 @@ def joined_vowel(nucleus, side, base):
     return f'<path d="{pillar}"/>' + path(V[v],side)
 
 
-def render_block(b):
+def render_block(b, *, optical=False):
     l,v,t = units(b.onset),units(b.nucleus),units(b.coda)
-    tail_y = 71 if t else 94
-    y, right = 9, 90
-    upper = tail_y-y-4
+    tail_y = (65 if optical else 71) if t else 94
+    y, right = (6,95) if optical else (9,90)
+    upper = tail_y-y-(2 if optical else 4)
     # '가': tall medial to the right; '고': broad medial underneath;
     # '과': the medial occupies both positions, wrapping around the onset.
     norm = ud.normalize('NFD', b.nucleus)
@@ -224,22 +224,22 @@ def render_block(b):
         # Align the joined horizontal bar with the vertical stem.
         base = (10,y+upper*.69,80,upper*.31)
         side = (60,y+3,32,upper)
-        pieces = cluster(l,(13,y,43,upper*.67),'onset') + joined_vowel(norm,side,base)
+        pieces = cluster(l,(10 if optical else 13,y,48 if optical else 43,upper*.69 if optical else upper*.67),'onset') + joined_vowel(norm,side,base)
         layout = 'mixed'
     elif all((BASE_V.get(ch) or EXTENSION[ch][0]) in HORIZONTAL_FORMS for ch,_ in letter_parts(v)):
-        pieces = (cluster(l,(19,y,62,upper*.65),'onset') +
+        pieces = (cluster(l,(13 if optical else 19,y,74 if optical else 62,upper*.65),'onset') +
                   cluster(v,(12,y+upper*.65,76,upper*.35),'nucleus'))
         layout = 'horizontal'
     else:
-        pieces = (cluster(l,(10,y+upper*.11,45,upper*.78),'onset') +
+        pieces = (cluster(l,(7 if optical else 10,y+upper*.08,48 if optical else 45,upper*.81 if optical else upper*.78),'onset') +
                   cluster(v,(54,y,right-54,upper),'nucleus'))
         layout = 'vertical'
     if t:
-        pieces += cluster(t,(12,tail_y,76,21),'coda')
+        pieces += cluster(t,(12,tail_y,76,28 if optical else 21),'coda',optical=optical)
     return layout,pieces
 
 
-def svg(blocks):
+def svg(blocks, *, optical=False):
     n = len(blocks)
     if not 1 <= n <= MAX_BLOCKS:
         raise ValueError('invalid number of blocks')
@@ -248,7 +248,7 @@ def svg(blocks):
              '<title>Sorijamo syllable blocks: '+escape(' '.join(b.ipa for b in blocks))+'</title>',
              '<g fill="none" color="#172a3a" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">']
     for i,b in enumerate(blocks):
-        layout, pieces = render_block(b)
+        layout, pieces = render_block(b,optical=optical)
         groups = {'onset': b.onset, 'nucleus': b.nucleus, 'coda': b.coda}
         data = ' '.join(f'data-{k}="{escape(v,quote=True)}"' for k,v in groups.items())
         parts.append(f'<g transform="translate({i*100} 0)" data-layout="{layout}" data-ipa="{escape(b.ipa,quote=True)}" {data}><title>{escape(b.ipa)}</title>{pieces}</g>')

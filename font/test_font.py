@@ -2,10 +2,11 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from PIL import ImageFont, features
+from PIL import Image, ImageFont, features
 from fontTools.ttLib import TTFont
 from build import build, extension_table
-from convert import encode_blocks
+from convert import encode_blocks, encode_signs
+from inventory import records
 
 class FontTests(unittest.TestCase):
     @classmethod
@@ -22,7 +23,12 @@ class FontTests(unittest.TestCase):
         cmap=font.getBestCmap()
         self.assertTrue(set(range(0xAC00,0xD7A4)).issubset(cmap))
         self.assertTrue(all(cp in cmap for cp in extension_table()))
-        self.assertEqual(sum(n.startswith('jamo') for n in font.getGlyphOrder()),1965)
+        self.assertEqual(len(records()),173)
+        self.assertTrue(set(records()).issubset(cmap))
+        lookups=font['GSUB'].table.LookupList.Lookup
+        ligature_count=sum(len(lst) for lk in lookups for st in lk.SubTable
+                           for lst in st.ExtSubTable.ligatures.values())
+        self.assertEqual(ligature_count,1965)
         for g in font.getGlyphOrder():
             glyph=font['glyf'][g]
             if glyph.numberOfContours:
@@ -35,6 +41,28 @@ class FontTests(unittest.TestCase):
         self.assertEqual(encode_blocks('k:a: n:o̯a:ks sk:a:ps'),'가놗ᄭᅡᆹ')
         self.assertEqual(encode_blocks('kɹ:aɪ:mp f:ɪ:ʃ'),'\ue000\ue001')
         self.assertRaises(ValueError,encode_blocks,'kɹ:aɪ:kk')
+
+    def test_optical_profiles(self):
+        font=ImageFont.truetype(str(self.path),256)
+        for ch in '각 곡 곽 값 꽃 읽'.split():
+            mask=font.getmask(ch)
+            im=Image.frombytes('L',mask.size,bytes(mask)).point(lambda x: 255 if x>=128 else 0)
+            height=im.getbbox()[3]
+            bottom=im.crop((0,round(height*.65),im.width,height)).getbbox()
+            self.assertGreater(bottom[2]-bottom[0],round(256*.51),ch)
+        self.assertEqual(len(encode_signs('t͡ʃ')) ,3)
+
+    def test_entire_ipa_inventory_has_distinct_ink(self):
+        font=ImageFont.truetype(str(self.path),96)
+        empty=bytes(font.getmask('\uFFFF'))
+        signatures=set()
+        for cp,(s,_) in records().items():
+            mask=font.getmask(chr(cp))
+            signature=(mask.size,bytes(mask),font.getbbox(chr(cp)))
+            self.assertTrue(mask.getbbox(),s)
+            self.assertNotEqual(signature[1],empty,s)
+            self.assertNotIn(signature,signatures,s)
+            signatures.add(signature)
 
     @unittest.skipUnless(features.check('raqm'),'requires Pillow with RAQM/HarfBuzz')
     def test_shape_and_render(self):

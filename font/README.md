@@ -1,5 +1,11 @@
-# 소리자모 네모꼴 · Sorijamo Square 0.1
+# 소리자모 네모꼴 · Sorijamo Square 0.2
 현대 한글·일부 옛한글·소리자모 확장 기호를 한 서체의 획 굵기와 네모꼴 안에서 보여 주는 실험용 TrueType 글꼴입니다. 국립한글박물관 옛한글 입력기의 음절 단위 표시를 참고했지만, 박물관의 글꼴이나 그림은 가져오지 않았습니다. 자모 외곽선과 글꼴 생성 소스는 이 프로젝트의 MIT 라이선스를 따릅니다.
+
+## 0.2: 글자 비율과 전체 발음 기호표
+
+- [유니코드의 한글 조합 설명](https://www.unicode.org/faq/korean.html)은 글자의 조합을 정의하지만 각 자모의 크기를 고정하지 않습니다. 실제 Noto Sans CJK KR과 Noto Serif CJK KR로 가·각, 고·곡, 과·곽, 값·읽 등을 렌더링해 비율을 비교했습니다. Noto 외곽선은 복제하지 않았습니다.
+- 가로·세로·혼합 모음에서 각각 다른 초성·종성 틀을 적용했습니다. 1,000px로 렌더링한 예로, 0.1의 `각` 받침은 폭 362px, 0.2는 602px, Noto Sans CJK KR은 588px였습니다. `값`은 각각 537px, 700px, 707px입니다. 측정은 50% 불투명도 이상의 픽셀 기준이며 글꼴 전체 평균이 아닙니다.
+- [전체 기호표](sounds.html)는 프로젝트가 지원하는 **IPA 173개(기본 도표 170개와 관용 표기 3개)**를 자음·모음·변별 부호·운율로 나눠 보여 줍니다. HTML과 TTF를 같은 폴더에 놓고 열면 오프라인에서도 볼 수 있습니다. 개별 기호도 소리자모 글꼴의 사설 영역을 사용합니다. 임의의 음절이나 실제 화자 발음의 모든 변이까지 구현한 것은 아닙니다.
 
 ## 사용
 Windows에서 `SorijamoSquare-Regular.ttf`를 열고 **설치**한 뒤, 메모장이나 워드에서 **Sorijamo Square**를 선택합니다. 아래 문자열을 복사해 보세요.
@@ -20,7 +26,9 @@ Windows에서 `SorijamoSquare-Regular.ttf`를 열고 **설치**한 뒤, 메모�
 ```sh
 python -m pip install -r font/requirements.txt
 python font/build.py
+python font/inventory.py
 python font/convert.py 'k:a: n:o̯a:ks sk:a:ps f:ɪ:ʃ'
+python font/convert.py --signs 't͡ʃa˥˩ŋ'
 python -m unittest discover -s font -v
 ```
 
