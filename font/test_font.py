@@ -5,7 +5,8 @@ import unittest
 from PIL import Image, ImageFont, features
 from fontTools.ttLib import TTFont
 from build import build, extension_table
-from convert import encode_blocks, encode_signs
+from convert import encode_blocks, encode_signs, decode_signs, nfd
+from addendum import extra_records
 from inventory import records
 
 class FontTests(unittest.TestCase):
@@ -63,6 +64,33 @@ class FontTests(unittest.TestCase):
             self.assertNotEqual(signature[1],empty,s)
             self.assertNotIn(signature,signatures,s)
             signatures.add(signature)
+
+    def test_opt_in_addendum_round_trip(self):
+        added=extra_records()
+        self.assertEqual(len(added),24)
+        self.assertEqual(sum(v[1]=='ext2025' for v in added.values()),22)
+        for cp,(s,*_) in added.items():
+            with self.subTest(s=s):
+                self.assertEqual(encode_signs(s,extended=True),chr(cp))
+                self.assertEqual(decode_signs(chr(cp),extended=True),nfd(s))
+                self.assertRaises(ValueError,decode_signs,chr(cp))
+        self.assertEqual(encode_signs('𝼆̬𝼆',extended=True),'\ue203\ue202')
+        self.assertEqual(encode_signs('v̾ v̍',extended=True),'\ue20f \ue216')
+        self.assertRaises(ValueError,encode_signs,'𝼊')
+        self.assertRaises(ValueError,encode_signs,'💬',extended=True)
+        self.assertEqual(decode_signs(encode_signs('[ç t͡ʃ]')),nfd('[ç t͡ʃ]'))
+
+    def test_addendum_ink_is_distinct_from_existing_ipa(self):
+        font=ImageFont.truetype(str(self.path),96)
+        ids=set(records()) | set(extra_records())
+        signatures=set()
+        for cp in ids:
+            c=chr(cp)
+            mask=font.getmask(c)
+            self.assertTrue(mask.getbbox(),hex(cp))
+            sig=(mask.size,bytes(mask),font.getbbox(c))
+            self.assertNotIn(sig,signatures,hex(cp))
+            signatures.add(sig)
 
     @unittest.skipUnless(features.check('raqm'),'requires Pillow with RAQM/HarfBuzz')
     def test_shape_and_render(self):

@@ -18,6 +18,7 @@ from blocks import C, V, OLD, DOUBLE, char_shape, parse, svg
 from native_block import _INITIAL, _MEDIAL, _FINAL, native_block
 from sorijamo import ENC, ONSET, MEDIAL
 from inventory import records
+from addendum import extra_records
 
 TAIL = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'
 TAIL_CLUSTER = dict(zip('ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ',
@@ -233,6 +234,27 @@ def symbol_glyph(code,s,category):
                 disc(p,345+(i%3)*155,390-(i//3)*155,25)
     return glyph_of(p)
 
+def addendum_glyph(code, anchor, source):
+    p=TTGlyphPen(None)
+    root=ElementTree.fromstring('<g>'+char_shape(anchor,(30,9,60,68))+'</g>')
+    for el in root:
+        if el.tag=='path':
+            parse_path(el.get('d'),Skeleton(p,lambda xy:(xy[0]*10,930-xy[1]*10),STROKE))
+        elif el.tag=='circle':
+            x,y=float(el.get('cx')),float(el.get('cy'))
+            disc(p,600+(x-60)*17,930-y*10,15)
+    # Separate graphic prefix identifies the addendum without mimicking IPA.
+    side=844 if source=='rare' else 144
+    stroke(p,(side,805),(side,662),36)
+    stroke(p,(side,805),(side+(-102 if source=='rare' else 102),805),36)
+    number=code-0xE200+1 if source!='rare' else code-0xE240+1
+    if not 1 <= number <= 63:
+        raise ValueError('addendum tag outside current six-dot design')
+    for bit in range(6):
+        if number&(1<<bit):
+            disc(p,330+(bit%3)*160,195-(bit//3)*84,26)
+    return glyph_of(p)
+
 def build(target):
     cache.clear()
     missing=TTGlyphPen(None)
@@ -301,6 +323,13 @@ def build(target):
         name=cp_name(cp)
         cmap[cp]=name
         glyphs[name]=symbol_glyph(cp,s,category)
+    extra=extra_records()
+    if set(extra)&cmap.keys() or {s for s,*_ in extra.values()}&set(ENC):
+        raise ValueError('extension conflicts with existing assignments')
+    for cp,(_s,source,anchor,_label) in extra.items():
+        name=cp_name(cp)
+        cmap[cp]=name
+        glyphs[name]=addendum_glyph(cp,anchor,source)
     f=FontBuilder(1000,isTTF=True)
     f.setupGlyphOrder(list(glyphs))
     f.setupCharacterMap(cmap)
@@ -309,9 +338,9 @@ def build(target):
                               for g,gl in glyphs.items()})
     f.setupHorizontalHeader(ascent=934,descent=-170,lineGap=80)
     f.setupNameTable({'familyName':'Sorijamo Square','styleName':'Regular',
-      'uniqueFontIdentifier':'SorijamoSquare-Regular-0.2',
+      'uniqueFontIdentifier':'SorijamoSquare-Regular-0.3',
       'fullName':'Sorijamo Square Regular','psName':'SorijamoSquare-Regular',
-      'version':'Version 0.200','licenseDescription':'MIT License',
+      'version':'Version 0.300','licenseDescription':'MIT License',
       'licenseInfoURL':'https://github.com/ohhyeongeun/sorijamo/blob/main/LICENSE',
       'manufacturer':'Sorijamo Project'})
     f.setupOS2(sTypoAscender=934,sTypoDescender=-170,sTypoLineGap=80,
@@ -325,10 +354,10 @@ def build(target):
         'feature ccmp { lookup Archaic; } ccmp;')
     f.font['head'].created=f.font['head'].modified=ARCH_EPOCH
     f.font.recalcTimestamp=False
-    f.font['head'].fontRevision=.2
+    f.font['head'].fontRevision=.3
     target.parent.mkdir(parents=True,exist_ok=True)
     f.save(target)
-    print(f'{target.name}: 11172 modern / {len(archaic_rules)} archaic / {len(extension_table())} private extensions / {len(sounds)} IPA signs')
+    print(f'{target.name}: 11172 modern / {len(archaic_rules)} archaic / {len(extension_table())} private extensions / {len(sounds)} IPA signs / {len(extra)} addendum entries')
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)

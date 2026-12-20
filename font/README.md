@@ -1,5 +1,17 @@
-# 소리자모 네모꼴 · Sorijamo Square 0.2
+# 소리자모 네모꼴 · Sorijamo Square 0.3
 현대 한글·일부 옛한글·소리자모 확장 기호를 한 서체의 획 굵기와 네모꼴 안에서 보여 주는 실험용 TrueType 글꼴입니다. 국립한글박물관 옛한글 입력기의 음절 단위 표시를 참고했지만, 박물관의 글꼴이나 그림은 가져오지 않았습니다. 자모 외곽선과 글꼴 생성 소스는 이 프로젝트의 MIT 라이선스를 따릅니다.
+
+## 0.3: extIPA와 희귀 기호
+
+[확장 기호표](sounds-extended.html)에 **24개 항목**을 추가했습니다. [ICPLA의 extIPA 2025 도표](https://www.icpla.org.uk/resources)에서 골라 낸 22개, [2024년 개정 논문](https://doi.org/10.1080/02699206.2024.2365205)의 표기 예시 1개, [Unicode 17에서 설명하는 권설 클릭음 𝼊](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-7/) 1개입니다. 공식 도표를 복제한 것이 아니며 24개를 모두 독립된 발음으로 세지 않습니다. 일부는 기존 소리와 부호를 붙여 쓴 예시입니다.
+
+비강 마찰 누출의 예시는 2025 도표의 `v̾`와 2024 논문의 `v̍`를 구분해 보관합니다. 둘을 한 글자로 합치지 않으므로 원래 사용한 판본 표기를 복원할 수 있습니다. 기존 173개 기호와 실험 음절 20개의 코드는 그대로입니다.
+
+```sh
+python font/convert.py --signs --extended '𝼄 ꞎ v̾ v̍ 𝼊'
+```
+
+확장 항목에 해당하는 글자는 소리자모 전용 사설 코드로 출력합니다. 복원은 `--decode-signs --extended`를 사용하세요. 결과를 일반 글꼴에서도 읽게 하려면 원 IPA도 함께 보관하세요. 확장 항목은 현재 **기호 표시·양방향 변환** 범위이고, 자동 음절 조합이나 음성 합성에는 들어가지 않습니다.
 
 ## 0.2: 글자 비율과 전체 발음 기호표
 
@@ -27,6 +39,7 @@ Windows에서 `SorijamoSquare-Regular.ttf`를 열고 **설치**한 뒤, 메모�
 python -m pip install -r font/requirements.txt
 python font/build.py
 python font/inventory.py
+python font/addendum.py
 python font/convert.py 'k:a: n:o̯a:ks sk:a:ps f:ɪ:ʃ'
 python font/convert.py --signs 't͡ʃa˥˩ŋ'
 python -m unittest discover -s font -v
